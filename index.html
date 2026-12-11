@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heritage Hop — Capstone Project Presentation</title>
+<style>
+  :root{
+    --bg:#0e1116;
+    --panel:#161b22;
+    --accent:#4f9dff;
+    --text:#e6edf3;
+    --muted:#8b949e;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .app{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+  }
+  header{
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #2a2f37;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  header h1{
+    font-size:16px;
+    margin:0;
+    font-weight:600;
+    color:var(--text);
+  }
+  header h1 span{
+    color:var(--muted);
+    font-weight:400;
+  }
+  .stage{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:14px;
+    overflow:hidden;
+    min-height:0;
+  }
+  .slide-wrap{
+    max-width:100%;
+    max-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .slide-wrap img{
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    border-radius:6px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    background:#fff;
+  }
+  .nav-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    background:rgba(22,27,34,0.85);
+    border:1px solid #2a2f37;
+    color:var(--text);
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    font-size:20px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    user-select:none;
+    transition:background 0.15s;
+  }
+  .nav-btn:hover{background:rgba(79,157,255,0.25);}
+  .nav-btn.prev{left:16px;}
+  .nav-btn.next{right:16px;}
+  footer{
+    padding:10px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-top:1px solid #2a2f37;
+  }
+  .counter{
+    font-size:13px;
+    color:var(--muted);
+    min-width:70px;
+    text-align:center;
+  }
+  .progress{
+    flex:1;
+    height:4px;
+    background:#2a2f37;
+    border-radius:2px;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    width:0%;
+    transition:width 0.15s;
+  }
+  .thumbs{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:8px 20px 14px;
+    border-top:1px solid #2a2f37;
+  }
+  .thumbs img{
+    height:48px;
+    border-radius:4px;
+    border:2px solid transparent;
+    cursor:pointer;
+    opacity:0.6;
+    transition:opacity 0.15s, border-color 0.15s;
+    background:#fff;
+  }
+  .thumbs img.active{
+    opacity:1;
+    border-color:var(--accent);
+  }
+  .thumbs img:hover{opacity:1;}
+  a.dl{
+    color:var(--muted);
+    font-size:12px;
+    text-decoration:none;
+    border:1px solid #2a2f37;
+    padding:5px 10px;
+    border-radius:5px;
+  }
+  a.dl:hover{color:var(--text);border-color:var(--accent);}
+  .hint{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Heritage Hop <span>— Capstone Project Exhibition</span></h1>
+    <a class="dl" href="presentation.pdf" target="_blank" rel="noopener">Download PDF</a>
+  </header>
+
+  <div class="stage">
+    <div class="nav-btn prev" onclick="go(-1)" aria-label="Previous slide">&#8249;</div>
+    <div class="slide-wrap">
+      <img id="slideImg" src="slides/slide-01.png" alt="Slide 1">
+    </div>
+    <div class="nav-btn next" onclick="go(1)" aria-label="Next slide">&#8250;</div>
+  </div>
+
+  <footer>
+    <span class="counter" id="counter">1 / 23</span>
+    <div class="progress" id="progress" onclick="scrub(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="hint">Use ← → or click thumbnails</span>
+  </footer>
+
+  <div class="thumbs" id="thumbs"></div>
+</div>
+
+<script>
+  const TOTAL = 23;
+  let current = 1;
+
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  function slideSrc(n){ return 'slides/slide-' + pad(n) + '.png'; }
+
+  function render(){
+    document.getElementById('slideImg').src = slideSrc(current);
+    document.getElementById('slideImg').alt = 'Slide ' + current;
+    document.getElementById('counter').textContent = current + ' / ' + TOTAL;
+    document.getElementById('progressFill').style.width = (current/TOTAL*100) + '%';
+    document.querySelectorAll('.thumbs img').forEach((img,i)=>{
+      img.classList.toggle('active', i+1 === current);
+    });
+    const activeThumb = document.querySelector('.thumbs img.active');
+    if(activeThumb) activeThumb.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+  }
+
+  function go(delta){
+    current = Math.min(TOTAL, Math.max(1, current + delta));
+    render();
+  }
+
+  function scrub(e){
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    current = Math.min(TOTAL, Math.max(1, Math.round(ratio * TOTAL)));
+    render();
+  }
+
+  function buildThumbs(){
+    const wrap = document.getElementById('thumbs');
+    for(let i=1;i<=TOTAL;i++){
+      const img = document.createElement('img');
+      img.src = slideSrc(i);
+      img.alt = 'Slide ' + i;
+      img.onclick = () => { current = i; render(); };
+      wrap.appendChild(img);
+    }
+  }
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if(e.key === 'ArrowLeft') go(-1);
+  });
+
+  buildThumbs();
+  render();
+</script>
+</body>
+</html>
